@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node version to install
+        type: string
+        default: lts/*
+      install:
+        description: Command that installs dependencies
+        type: string
+        default: npm ci
+      scripts:
+        description: npm scripts to run, one per line
+        type: string
+        default: test
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: ${{ inputs.install }}
+
+      - name: Run scripts
+        env:
+          SCRIPTS: ${{ inputs.scripts }}
+        run: |
+          set -euo pipefail
+          while read -r script; do
+            [ -z "$script" ] && continue
+            echo "::group::npm run $script"
+            npm run "$script"
+            echo "::endgroup::"
+          done <<< "$SCRIPTS"

@@ -1,0 +1,5 @@
+{
+  "name": "PR Title",
+  "description": "Require Conventional Commits pull request titles",
+  "categories": ["continuous integration"]
+}

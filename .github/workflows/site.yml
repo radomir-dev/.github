@@ -1,0 +1,69 @@
+name: site
+
+on:
+  workflow_call:
+    inputs:
+      build-command:
+        description: Command that builds the static site
+        type: string
+        default: npm run build
+      output-dir:
+        description: Directory the build writes the site into
+        type: string
+        default: dist
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: if [ -f package-lock.json ]; then npm ci; fi
+
+      - name: Build site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: ${{ inputs.build-command }}
+
+      - name: Verify build output
+        run: |
+          test -f "${{ inputs.output-dir }}/index.html" ||
+            { echo "::error::${{ inputs.output-dir }}/index.html was not produced"; exit 1; }
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: ${{ inputs.output-dir }}
+
+      - name: Publish to gh-pages
+        if: github.event.repository.visibility == 'public'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./${{ inputs.output-dir }}
+          force_orphan: true
+
+      - name: Enable Pages from gh-pages
+        if: github.event.repository.visibility == 'public'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" \
+              -f 'source[branch]=gh-pages' -f 'source[path]=/'
+          fi
+
+      - name: Request Pages build
+        if: github.event.repository.visibility == 'public'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent

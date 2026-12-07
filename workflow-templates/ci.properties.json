@@ -1,0 +1,5 @@
+{
+  "name": "CI",
+  "description": "Install dependencies and run the repository's lint, typecheck and test scripts",
+  "categories": ["continuous integration"]
+}

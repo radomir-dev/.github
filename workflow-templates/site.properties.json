@@ -1,0 +1,5 @@
+{
+  "name": "Site",
+  "description": "Build the site on every push to main and publish it to GitHub Pages once the repository is public",
+  "categories": ["continuous integration"]
+}
