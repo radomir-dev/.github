@@ -29,7 +29,7 @@ jobs:
         test
 ```
 
-`scripts` is a newline-separated list of npm scripts, run in order. `install` defaults to `npm ci` and `node-version` to `lts/*`. The check is named after the calling job, so `pr-title` and `ci` are the contexts a ruleset can require.
+`scripts` is a newline-separated list of npm scripts, run in order. `install` defaults to `npm ci` and `node-version` to `lts/*`.
 
 ## Pull request titles
 
@@ -45,7 +45,7 @@ jobs:
     uses: radomir-dev/.github/.github/workflows/pr-title.yml@main
 ```
 
-The check is named `pr-title`. Anything that does not parse as a Conventional Commits title fails it.
+The check reports as `pr-title / pr-title`: the reusable workflow's name, then its job name, independent of the caller. That exact string is what the ruleset requires, so renaming the workflow or the job renames the required check. Anything that does not parse as a Conventional Commits title fails it.
 
 ## Site
 
@@ -84,7 +84,7 @@ gh api -X POST repos/radomir-dev/<repo>/pages \
 
 ## Ruleset
 
-`rulesets/main.json` blocks force pushes and deletions on `main`, requires a pull request, and requires the `pr-title` check to pass. The bypass list is empty.
+`rulesets/main.json` blocks force pushes and deletions on `main`, requires a pull request, and requires the `pr-title / pr-title` check to pass. The bypass list is empty.
 
 Merge strategy is deliberately not part of it: branches are merged with `--no-ff`, so squash-only would break the established history. Conventional Commits are enforced on the title, which is enough.
 
@@ -95,7 +95,7 @@ rulesets/apply.sh
 rulesets/apply.sh ricochet-robots-bench demo-template
 ```
 
-A repository needs a workflow providing `pr-title`, or merges stay blocked. Add `ci` to `rulesets/main.json` once every repository runs it. Organisation-wide rulesets are a GitHub Team feature; this applies one repository at a time.
+A repository needs a workflow providing the `pr-title / pr-title` check, or merges stay blocked. Add `ci` to `rulesets/main.json` once every repository runs it. Organisation-wide rulesets are a GitHub Team feature; this applies one repository at a time.
 
 ## Verification
 
